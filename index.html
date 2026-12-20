@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kantor AI · Markas Tim Model Claude</title>
+  <meta name="description" content="Kantor AI interaktif: tim model Claude bekerja di kantor modern, dipimpin Fable 5.2 sebagai ketua." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>Kantor AI</h1>
+        <p>Markas tim model Claude · dipimpin <b>Fable 5.2</b></p>
+      </div>
+    </div>
+    <div class="stats">
+      <div><span id="stat-clock">08:00</span><small>Jam kantor</small></div>
+      <div><span id="stat-done">0</span><small>Tugas selesai</small></div>
+      <div><span id="stat-active">0</span><small>Sedang dikerjakan</small></div>
+      <div><span id="stat-meet">0</span><small>Rapat</small></div>
+      <div><span id="stat-coffee">0</span><small>Kopi ☕</small></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="canvas-wrap">
+        <canvas id="office" aria-label="Denah kantor AI yang bergerak"></canvas>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <aside id="profile" class="profile" hidden></aside>
+      </div>
+      <div class="controls">
+        <form id="task-form" class="task-form">
+          <input id="task-input" type="text" maxlength="80" placeholder="Beri tugas ke Ketua, mis. &quot;Desain logo baru&quot; atau &quot;Perbaiki bug login&quot;" />
+          <button type="submit">Kirim ke Ketua</button>
+        </form>
+        <button id="btn-meeting" class="ghost">📣 Panggil rapat</button>
+        <div class="speed" role="group" aria-label="Kecepatan">
+          <button data-speed="1" class="on">1×</button>
+          <button data-speed="2">2×</button>
+          <button data-speed="4">4×</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <nav class="tabs">
+        <button data-tab="team" class="on">Tim</button>
+        <button data-tab="log">Aktivitas</button>
+        <button data-tab="rooms">Fasilitas</button>
+      </nav>
+      <div id="panel-team" class="panel"><div id="team"></div></div>
+      <div id="panel-log" class="panel" hidden><ul id="log"></ul></div>
+      <div id="panel-rooms" class="panel" hidden><div id="rooms"></div></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    Klik karakter untuk melihat profilnya · arahkan kursor ke ruangan untuk melihat fasilitas · dibangun oleh tim model Claude
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

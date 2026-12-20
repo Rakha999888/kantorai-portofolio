@@ -1,8 +1,20 @@
 # Kantor AI 🏢
 
-Kantor AI interaktif tempat tim model Claude bekerja bersama, dengan nuansa kantor modern: lantai epoxy abu-abu, meja putih, kursi oranye, jendela kaca besar, tanaman, dan lampu panjang di langit-langit.
+Kantor AI **3D** interaktif (Three.js) tempat tim model Claude bekerja bersama, dengan nuansa kantor modern: lantai epoxy abu-abu, meja putih, kursi oranye, jendela kaca besar dengan pemandangan kota, tanaman, dan lampu panjang di langit-langit.
 
 ![Kantor AI](docs/preview.png)
+![Rapat harian](docs/rapat.png)
+
+Kamera bisa diputar (seret), di-zoom (scroll), dan digeser (klik kanan). Klik karakter untuk melihat profilnya.
+
+## Dibangun oleh tim model
+
+| Bagian | Dikerjakan oleh |
+|---|---|
+| Karakter 3D dan animasinya (`js/3d/characters.js`) | Opus |
+| Furnitur dan properti 3D (`js/3d/furniture.js`) | Sonnet |
+| Label nama, balon chat, progress bar (`js/3d/overlay.js`) | Haiku |
+| Ruangan, cahaya, kamera, simulasi, dan penggabungan | Opus 5.5 (ketua proyek) |
 
 ## Tim
 
@@ -52,6 +64,10 @@ index.html      Halaman utama
 style.css       Tampilan UI
 js/data.js      Data tim, ruangan, dan daftar tugas
 js/world.js     Denah, furnitur, dan pathfinding A*
-js/render.js    Menggambar kantor dan karakter di canvas
 js/main.js      Simulasi kerja tim dan UI
+js/3d/scene.js       Renderer, kamera, cahaya, lantai, dinding, jendela
+js/3d/furniture.js   Model furnitur 3D
+js/3d/characters.js  Model dan animasi karakter 3D
+js/3d/overlay.js     Label HTML di atas karakter
+vendor/three/   Three.js r187 (lisensi MIT)
 ```

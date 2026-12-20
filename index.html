@@ -32,7 +32,6 @@
   <main class="layout">
     <section class="stage">
       <div class="canvas-wrap">
-        <canvas id="office" aria-label="Denah kantor AI yang bergerak"></canvas>
         <div id="tooltip" class="tooltip" hidden></div>
         <aside id="profile" class="profile" hidden></aside>
       </div>
@@ -63,9 +62,12 @@
   </main>
 
   <footer class="foot">
-    Klik karakter untuk melihat profilnya · arahkan kursor ke ruangan untuk melihat fasilitas · dibangun oleh tim model Claude
+    Seret untuk memutar kamera · scroll untuk zoom · klik kanan untuk geser · klik karakter untuk melihat profilnya · dibangun oleh tim model Claude
   </footer>
 
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

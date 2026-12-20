@@ -1,6 +1,9 @@
 import { TEAM, ROOMS, TASKS, KEYWORDS } from './data.js';
 import { W, H, seats, meetingSeats, spots, trainSeats, podSeats, findPath } from './world.js';
-import { renderStatic, drawLive, drawCharacter, drawOverhead } from './render.js';
+import * as THREE from 'three';
+import { createScene, X, Z, toPx } from './3d/scene.js';
+import { createCharacter } from './3d/characters.js';
+import { Overlay } from './3d/overlay.js';
 
 // ---------- Utilitas ----------
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -72,16 +75,14 @@ function updateAgent(a, dt) {
       while (remain > 0 && a.path.length) {
         const p = a.path[0];
         const dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy);
-        if (Math.abs(dx) > Math.abs(dy)) a.face = dx > 0 ? 'right' : 'left';
-        else if (d > 0.01) a.face = dy > 0 ? 'down' : 'up';
+        if (d > 0.5) a.heading = Math.atan2(dx, dy);
         if (d <= remain) { a.x = p.x; a.y = p.y; remain -= d; a.path.shift(); }
         else { a.x += (dx / d) * remain; a.y += (dy / d) * remain; remain = 0; }
       }
       a.walkT += dt;
       if (!a.path.length) {
         a.moving = false;
-        if (act.seat) { a.seated = true; a.face = FACE_FROM_BACK[act.seat.back] || 'down'; }
-        else a.face = 'down';
+        if (act.seat) { a.seated = true; a.heading = HEADING_FROM_BACK[act.seat.back] ?? 0; }
         a.cur = null;
       }
       break;
@@ -308,81 +309,108 @@ function tick(dt) {
   for (const a of agents) updateAgent(a, dt);
 }
 
-// ---------- Kanvas ----------
-const canvas = $('#office');
-const ctx = canvas.getContext('2d');
-const staticLayer = renderStatic(2);
-let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
-let hoverAgent = null, hoverRoom = null, selected = null, mouse = null, flashRoom = null;
-
-function resize() {
-  const wrap = canvas.parentElement.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(wrap.width * dpr);
-  canvas.height = Math.round(wrap.height * dpr);
-  canvas.style.width = wrap.width + 'px';
-  canvas.style.height = wrap.height + 'px';
-  const s = Math.min(wrap.width / W, wrap.height / H);
-  view = { s, ox: (wrap.width - W * s) / 2, oy: (wrap.height - H * s) / 2, dpr };
+// ---------- Scene 3D ----------
+const container = $('.canvas-wrap');
+const view = createScene(container);
+const { camera, renderer, controls } = view;
+const overlay = new Overlay(container);
+const HEADING_FROM_BACK = { n: 0, s: Math.PI, w: Math.PI / 2, e: -Math.PI / 2 };
+for (const a of agents) {
+  a.char = createCharacter(a);
+  a.char.group.traverse((o) => { o.userData.agent = a; });
+  a.rot = HEADING_FROM_BACK[a.seatPos.back] ?? 0;
+  a.heading = a.rot;
+  view.world.add(a.char.group);
+  overlay.add(a.id, { name: a.name, color: a.color });
 }
-window.addEventListener('resize', resize);
-new ResizeObserver(resize).observe(canvas.parentElement);
-resize();
-
-function toWorld(e) {
-  const r = canvas.getBoundingClientRect();
-  return { x: (e.clientX - r.left - view.ox) / view.s, y: (e.clientY - r.top - view.oy) / view.s, cx: e.clientX - r.left, cy: e.clientY - r.top };
-}
-function agentAt(p) {
-  let best = null, bd = 1e9;
-  for (const a of agents) {
-    if (p.x > a.x - 14 && p.x < a.x + 14 && p.y > a.y - 50 && p.y < a.y + 4) {
-      const d = Math.abs(p.y - (a.y - 18)); if (d < bd) { bd = d; best = a; }
-    }
-  }
-  return best;
-}
+let hoverAgent = null, hoverRoom = null, selected = null, flashRoom = null;
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const tmp = new THREE.Vector3();
+const charMeshes = () => agents.map((a) => a.char.group);
 const roomAt = (p) => ROOMS.find((r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) || null;
+const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-canvas.addEventListener('mousemove', (e) => {
-  mouse = toWorld(e);
-  hoverAgent = agentAt(mouse);
-  hoverRoom = hoverAgent ? null : roomAt(mouse);
-  canvas.style.cursor = hoverAgent ? 'pointer' : 'default';
+function pickAt(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(charMeshes(), true)[0];
+  let room = null;
+  if (!hit && ray.ray.intersectPlane(floorPlane, tmp)) room = roomAt(toPx(tmp.x, tmp.z));
+  return { agent: hit ? hit.object.userData.agent : null, room, cx: e.clientX - r.left, cy: e.clientY - r.top, w: r.width, h: r.height };
+}
+
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.buttons) return;
+  const p = pickAt(e);
+  hoverAgent = p.agent; hoverRoom = p.room;
+  renderer.domElement.style.cursor = hoverAgent ? 'pointer' : 'grab';
   const tip = $('#tooltip');
-  if (hoverRoom) {
+  if (hoverRoom && !hoverAgent) {
     tip.hidden = false;
     tip.innerHTML = `<b>${hoverRoom.icon} ${hoverRoom.name}</b><span>${hoverRoom.desc}</span>`;
-    const r = canvas.parentElement.getBoundingClientRect();
-    tip.style.left = Math.min(mouse.cx + 14, r.width - 250) + 'px';
-    tip.style.top = Math.min(mouse.cy + 14, r.height - 80) + 'px';
+    tip.style.left = Math.min(p.cx + 14, p.w - 250) + 'px';
+    tip.style.top = Math.min(p.cy + 14, p.h - 80) + 'px';
   } else tip.hidden = true;
 });
-canvas.addEventListener('mouseleave', () => { hoverAgent = null; hoverRoom = null; $('#tooltip').hidden = true; });
-canvas.addEventListener('click', (e) => {
-  const a = agentAt(toWorld(e));
-  selectAgent(a && a !== selected ? a : a ? a : null);
+renderer.domElement.addEventListener('pointerleave', () => { hoverAgent = null; hoverRoom = null; $('#tooltip').hidden = true; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) return;
+  const p = pickAt(e);
+  selectAgent(p.agent);
+  if (p.agent) followAgent(p.agent);
 });
 
-function draw(t) {
-  const { s, ox, oy, dpr } = view;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#16181c';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
-  ctx.drawImage(staticLayer, 0, 0, W, H);
-  drawLive(ctx, t, state.meeting);
+let follow = null;
+function followAgent(a) { follow = { a, until: performance.now() + 1200 }; }
+
+function angleLerp(a, b, k) {
+  let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+  return a + d * k;
+}
+
+function draw(t, realDt) {
   const fr = flashRoom && performance.now() < flashRoom.until ? flashRoom.room : null;
-  for (const r of [hoverRoom, fr]) {
-    if (!r) continue;
-    ctx.save();
-    ctx.fillStyle = 'rgba(232,131,42,0.10)'; ctx.strokeStyle = 'rgba(232,131,42,0.9)'; ctx.lineWidth = 2;
-    ctx.fillRect(r.x, r.y, r.w, r.h); ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
-    ctx.restore();
+  view.highlight(fr || (hoverAgent ? null : hoverRoom));
+  view.furniture.update(t, state.meeting);
+  for (const a of agents) {
+    const g = a.char.group;
+    g.position.set(X(a.x), 0, Z(a.y));
+    a.rot = angleLerp(a.rot, a.heading, Math.min(1, realDt * 10));
+    g.rotation.y = a.rot;
+    a.char.update(realDt, t, { moving: a.moving, seated: a.seated && !a.moving, working: a.working && !a.moving, talking: !!a.bubble });
   }
-  const sorted = [...agents].sort((a, b) => a.y - b.y);
-  for (const a of sorted) drawCharacter(ctx, a, t, a === selected, a === hoverAgent);
-  for (const a of sorted) drawOverhead(ctx, a, t, true);
+  if (follow && performance.now() < follow.until) {
+    const k = 0.08;
+    const tx = X(follow.a.x), tz = Z(follow.a.y);
+    const dx = (tx - controls.target.x) * k, dz = (tz - controls.target.z) * k;
+    controls.target.x += dx; controls.target.z += dz;
+    camera.position.x += dx; camera.position.z += dz;
+  }
+  controls.update();
+  view.ceiling.visible = camera.position.y > 6;
+  renderer.render(view.scene, camera);
+  // label HTML
+  const rect = renderer.domElement.getBoundingClientRect();
+  for (const a of agents) {
+    const g = a.char.group;
+    const seatedDrop = a.seated && !a.moving ? 0.38 : 0;
+    tmp.set(g.position.x, a.char.headHeight - seatedDrop + 0.12, g.position.z);
+    const dist = camera.position.distanceTo(tmp);
+    tmp.project(camera);
+    const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+    overlay.update(a.id, {
+      x: (tmp.x + 1) / 2 * rect.width, y: (1 - tmp.y) / 2 * rect.height, visible: vis,
+      bubble: a.bubble ? a.bubble.text : null,
+      progress: a.task && a.working ? a.task.progress : null,
+      working: a.working && !a.moving, selected: a === selected,
+      scale: THREE.MathUtils.clamp(14 / dist, 0.6, 1.2),
+    });
+    overlay.setZ(a.id, Math.round(1000 - dist * 10));
+  }
 }
 
 // ---------- UI ----------
@@ -496,7 +524,7 @@ function frame(now) {
   // langkah kecil agar jalan tetap mulus di kecepatan tinggi
   const steps = Math.ceil(state.speed);
   for (let i = 0; i < steps; i++) tick(dt / steps);
-  draw(now / 1000);
+  draw(now / 1000, real);
   uiTimer += real;
   if (uiTimer > 0.25) { uiTimer = 0; updateStats(); renderProfile(); }
   requestAnimationFrame(frame);
@@ -504,4 +532,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // untuk debugging di konsol
-window.kantor = { state, agents, startMeeting };
+window.kantor = { state, agents, startMeeting, camera, controls };

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Kantor AI · Markas Tim Model Claude</title>
-  <meta name="description" content="Kantor AI interaktif: tim model Claude bekerja di kantor modern, dipimpin Fable 5.2 sebagai ketua." />
+  <meta name="description" content="Gedung Kantor AI 4 lantai: tim model Claude bekerja, istirahat, dan sholat berjamaah mengikuti jadwal harian WIB." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,14 +17,15 @@
       <span class="logo" aria-hidden="true"></span>
       <div>
         <h1>Kantor AI</h1>
-        <p>Markas tim model Claude · dipimpin <b>Fable 5.2</b></p>
+        <p id="stat-date">-</p>
       </div>
     </div>
     <div class="stats">
-      <div><span id="stat-clock">08:00</span><small>Jam kantor</small></div>
+      <div class="clock"><span id="stat-clock">07:15</span><small>WIB</small></div>
+      <div class="agenda"><span id="stat-agenda">-</span><small>Agenda sekarang</small></div>
+      <div class="prayer"><span id="stat-prayer">-</span><small id="stat-prayer-in">-</small></div>
+      <div><span id="stat-present">0/11</span><small>Di kantor</small></div>
       <div><span id="stat-done">0</span><small>Tugas selesai</small></div>
-      <div><span id="stat-active">0</span><small>Sedang dikerjakan</small></div>
-      <div><span id="stat-meet">0</span><small>Rapat</small></div>
       <div><span id="stat-coffee">0</span><small>Kopi ☕</small></div>
     </div>
   </header>
@@ -35,16 +36,24 @@
         <div id="tooltip" class="tooltip" hidden></div>
         <aside id="profile" class="profile" hidden></aside>
       </div>
+      <div class="floors" role="group" aria-label="Lantai">
+        <button data-level="all">Semua lantai</button>
+        <button data-level="3">Lt 3 · Ketua, Rapat, Mushola</button>
+        <button data-level="2">Lt 2 · Area Kerja</button>
+        <button data-level="1">Lt 1 · Kantin, Lounge</button>
+        <button data-level="0">Dasar · Lobi, Server, Gym</button>
+      </div>
       <div class="controls">
         <form id="task-form" class="task-form">
           <input id="task-input" type="text" maxlength="80" placeholder="Beri tugas ke Ketua, mis. &quot;Desain logo baru&quot; atau &quot;Perbaiki bug login&quot;" />
           <button type="submit">Kirim ke Ketua</button>
         </form>
-        <button id="btn-meeting" class="ghost">📣 Panggil rapat</button>
+        <button id="btn-skip" class="ghost">⏭ Agenda berikutnya</button>
         <div class="speed" role="group" aria-label="Kecepatan">
-          <button data-speed="1" class="on">1×</button>
-          <button data-speed="2">2×</button>
-          <button data-speed="4">4×</button>
+          <button data-speed="1">1×</button>
+          <button data-speed="2" class="on">2×</button>
+          <button data-speed="5">5×</button>
+          <button data-speed="10">10×</button>
         </div>
       </div>
     </section>
@@ -52,22 +61,21 @@
     <aside class="side">
       <nav class="tabs">
         <button data-tab="team" class="on">Tim</button>
+        <button data-tab="schedule">Jadwal</button>
         <button data-tab="log">Aktivitas</button>
         <button data-tab="rooms">Fasilitas</button>
       </nav>
       <div id="panel-team" class="panel"><div id="team"></div></div>
+      <div id="panel-schedule" class="panel" hidden><div id="schedule"></div></div>
       <div id="panel-log" class="panel" hidden><ul id="log"></ul></div>
       <div id="panel-rooms" class="panel" hidden><div id="rooms"></div></div>
     </aside>
   </main>
 
   <footer class="foot">
-    Seret untuk memutar kamera · scroll untuk zoom · klik kanan untuk geser · klik karakter untuk melihat profilnya · dibangun oleh tim model Claude
+    Scroll untuk zoom · seret untuk geser · klik dua kali untuk melihat seluruh gedung · klik karakter untuk mengikutinya · dibangun oleh tim model Claude
   </footer>
 
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
-  </script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/office.js"></script>
 </body>
 </html>

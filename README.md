@@ -1,73 +1,65 @@
 # Kantor AI 🏢
 
-Kantor AI **3D** interaktif (Three.js) tempat tim model Claude bekerja bersama, dengan nuansa kantor modern: lantai epoxy abu-abu, meja putih, kursi oranye, jendela kaca besar dengan pemandangan kota, tanaman, dan lampu panjang di langit-langit.
+Gedung Kantor AI 4 lantai (tampak potongan samping) tempat tim model Claude menjalani hari kerja yang hidup: datang dan absen, briefing, kerja, ngopi, **sholat berjamaah**, makan siang, rapat, olahraga, sampai pulang. Semuanya mengikuti jam WIB dan jadwal sholat Jakarta yang dihitung otomatis setiap hari.
 
-![Kantor AI](docs/preview.png)
-![Rapat harian](docs/rapat.png)
+Dibuat dengan Canvas 2D biasa (tanpa Three.js, tanpa library).
 
-Kamera bisa diputar (seret), di-zoom (scroll), dan digeser (klik kanan). Klik karakter untuk melihat profilnya.
+![Gedung Kantor AI](docs/preview.png)
+![Sholat Dzuhur berjamaah](docs/sholat.png)
+![Makan siang di kantin](docs/makan-siang.png)
+
+## Jadwal harian (WIB)
+
+| Jam | Kegiatan |
+|---|---|
+| 07:25–08:00 | Datang, absen sidik jari, sebagian ngopi pagi di pantry |
+| 08:15 | Briefing pagi di Ruang Rapat dipimpin Fable 5.2 |
+| 08:35 | Kerja fokus (dengan kebiasaan kecil: peregangan, minum, ke toilet, cek HP, telepon klien, ngobrol, printer, kanban) |
+| 10:00 | Coffee break di pantry |
+| Dzuhur − 12 menit | Wudhu, lalu sholat Dzuhur berjamaah (imam Fable 5.2), dzikir |
+| ±12:15 | Makan siang di kantin, lalu pingpong, lounge, perpustakaan, atau tidur siang sebentar |
+| 13:00 | Kerja sesi siang (karakter sedikit mengantuk) |
+| 14:00 | Rapat ketua tim |
+| Ashar − 10 menit | Wudhu, lalu sholat Ashar berjamaah |
+| 16:20 | Ngopi & ngemil sore |
+| 16:45 | Wrap-up, ketua divisi lapor ke Ketua |
+| 17:00 | Pulang (dua orang olahraga dulu di Pojok Olahraga) |
+| Maghrib − 12 menit | Tim lembur sholat Maghrib, lalu pulang |
+
+Waktu sholat dihitung untuk Jakarta dengan metode Kemenag RI (Subuh 20°, Isya 18°, Ashar Syafi'i, ihtiyath 2 menit). Jadwal disusun dari riset di [docs/riset-kebiasaan-kantor.md](docs/riset-kebiasaan-kantor.md). Setelah semua pulang, malam dipercepat sampai pagi berikutnya.
+
+## Gedung
+
+| Lantai | Ruangan |
+|---|---|
+| 3 | Ruang Ketua, Ruang Rapat, Mushola, Tempat Wudhu, Toilet |
+| 2 | Area Kerja A & B |
+| 1 | Perpustakaan, Lounge (pingpong), Kantin & Pantry |
+| Dasar | Lobi & Resepsionis (mesin absensi), Ruang Server, Pojok Olahraga, Ruang Kesehatan, Toilet |
+
+Langit berubah sesuai jam (pagi, siang, senja, malam) dan lampu gedung menyala saat gelap.
+
+## Tim
+
+Fable 5.2 (Ketua) memimpin tiga divisi: **Arsitektur** (Opus 5.5, Planner, Guardian), **Engineering** (Sonnet 5.5, Builder, Designer, Reviewer), dan **Operasional** (Haiku 5.5, Scout, Scribe).
 
 ## Dibangun oleh tim model
 
 | Bagian | Dikerjakan oleh |
 |---|---|
-| Karakter 3D dan animasinya (`js/3d/characters.js`) | Opus |
-| Furnitur dan properti 3D (`js/3d/furniture.js`) | Sonnet |
-| Label nama, balon chat, progress bar (`js/3d/overlay.js`) | Haiku |
-| Ruangan, cahaya, kamera, simulasi, dan penggabungan | Opus 5.5 (ketua proyek) |
+| Riset kebiasaan karyawan & aturan kerja (`docs/riset-kebiasaan-kantor.md`) | Haiku |
+| Gedung, ruangan, langit, dan animasi lingkungan (`js/building/building.js`) | Sonnet |
+| Karakter dan 23 gerakan, termasuk wudhu & sholat (`js/building/characters.js`) | Opus |
+| Label nama & balon chat (`js/building/overlay.js`) | Haiku |
+| Denah, jadwal, waktu sholat, simulasi, dan UI (`js/office.js`, `js/building/layout.js`, `js/building/prayer.js`) | Opus 5.5 (ketua proyek) |
 
-## Tim
+## Kontrol
 
-| Divisi | Anggota | Model | Peran |
-|---|---|---|---|
-| Pimpinan | **Fable 5.2** 👑 | claude-fable-5-2 | Ketua, membagi semua tugas dan memimpin rapat |
-| Arsitektur | Opus 5.5 | claude-opus-5-5 | Wakil Ketua, Arsitek Utama |
-| | Planner | Opus 5.5 · agen Plan | Perencana Strategi |
-| | Guardian | Opus 5.5 · security-review | Keamanan & Server |
-| Engineering | Sonnet 5.5 | claude-sonnet-5-5 | Ketua Tim Engineering |
-| | Builder | Sonnet 5.5 · general-purpose | Full-stack Engineer |
-| | Designer | Sonnet 5.5 · design | UI/UX Designer |
-| | Reviewer | Sonnet 5.5 · code-review | QA & Code Review |
-| Operasional | Haiku 5.5 | claude-haiku-5-5 | Ketua Tim Operasional, Resepsionis |
-| | Scout | Haiku 5.5 · Explore | Peneliti Cepat |
-| | Scribe | Haiku 5.5 | Dokumentasi & Notulen |
-
-## Cara kerja kantor
-
-1. **Fable 5.2** memilih tugas dan memanggil ketua divisi ke Ruang Ketua untuk briefing.
-2. Ketua divisi kembali ke mejanya lalu mendelegasikan tugas ke anggotanya.
-3. Anggota mengerjakan tugas di meja (ada progress bar). Hasil kerja Engineering dikirim ke **Reviewer**.
-4. Setiap beberapa saat Ketua memanggil semua orang ke **rapat harian** di Ruang Rapat.
-5. Di sela pekerjaan, tim ngopi di pantry, main pingpong di lounge, belajar di perpustakaan, atau kerja di ruang fokus.
-
-Kamu juga bisa mengetik tugas sendiri di kolom **"Kirim ke Ketua"**. Ketua akan meneruskannya ke anggota yang paling cocok berdasarkan kata kunci (desain, bug, riset, dokumen, keamanan, dan lain-lain).
-
-## Fasilitas
-
-Ruang Ketua · Ruang Rapat kaca · 3 bilik Ruang Fokus · Ruang Server · Area Kerja Terbuka (24 kursi) · Pantry & Kafe · Lounge dengan pingpong · Perpustakaan & Training · Lobi & Resepsionis.
+Scroll untuk zoom, seret untuk geser, klik dua kali untuk melihat seluruh gedung. Klik karakter untuk melihat profil dan mengikutinya. Tombol lantai untuk lompat ke lantai tertentu, tombol "Agenda berikutnya" untuk mempercepat waktu, dan kolom "Kirim ke Ketua" untuk memberi tugas.
 
 ## Menjalankan
-
-Tidak perlu build. Karena memakai ES module, jalankan lewat server lokal:
 
 ```bash
 python3 -m http.server 8000
 # buka http://localhost:8000
-```
-
-Atau aktifkan GitHub Pages (Settings → Pages → branch `main`, folder `/`).
-
-## Struktur
-
-```
-index.html      Halaman utama
-style.css       Tampilan UI
-js/data.js      Data tim, ruangan, dan daftar tugas
-js/world.js     Denah, furnitur, dan pathfinding A*
-js/main.js      Simulasi kerja tim dan UI
-js/3d/scene.js       Renderer, kamera, cahaya, lantai, dinding, jendela
-js/3d/furniture.js   Model furnitur 3D
-js/3d/characters.js  Model dan animasi karakter 3D
-js/3d/overlay.js     Label HTML di atas karakter
-vendor/three/   Three.js r187 (lisensi MIT)
 ```

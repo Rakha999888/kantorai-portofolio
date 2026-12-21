@@ -1,4 +1,4 @@
-// Dunia isometrik Kantor AI: tanah, dinding, objek, overlay siang-malam.
+// Dunia isometrik Kantor Rakha: tanah, dinding, objek, overlay siang-malam.
 // Canvas 2D murni, tanpa gambar eksternal. Hanya mengimpor dari ./layout.js.
 import { GRID, ZONES, PATHS, OBJECTS, isWall, floorAt, toScreen } from './layout.js';
 
@@ -1193,8 +1193,9 @@ K.gate = { H: 96, build(g) {
     const gr = c.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, '#C56F24'); gr.addColorStop(1, '#F0A050'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#5B3A1E'; c.lineWidth = 1.5; c.strokeRect(1.5, 1.5, W - 3, H - 3);
     c.font = `800 ${H * 0.52}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    { const tw = c.measureText('KANTOR RAKHA').width; if (tw > W * 0.86) c.font = `800 ${H * 0.52 * W * 0.86 / tw}px ${FONT}`; } // nama panjang tetap muat di papan
     c.save(); c.translate(W / 2, H / 2); c.scale(1, -1);
-    c.lineWidth = 3.2; c.strokeStyle = '#5B3A1E'; c.lineJoin = 'round'; c.strokeText('KANTOR AI', 0, 1); c.fillStyle = '#FFF8EC'; c.fillText('KANTOR AI', 0, 1); c.restore();
+    c.lineWidth = 3.2; c.strokeStyle = '#5B3A1E'; c.lineJoin = 'round'; c.strokeText('KANTOR RAKHA', 0, 1); c.fillStyle = '#FFF8EC'; c.fillText('KANTOR RAKHA', 0, 1); c.restore();
   });
   // kait lengkung di bawah papan
   g.fn(1, 0.2, 3, 0.8, 44, 56, (c) => {

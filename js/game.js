@@ -1,4 +1,4 @@
-// Kantor AI: kampus isometrik open world. 5 karyawan, jadwal WIB, istirahat, dan sholat berjamaah.
+// Kantor Rakha: kantor isometrik open world. 5 karyawan, jadwal WIB, istirahat, dan sholat berjamaah.
 import { TEAM, TASKS, KEYWORDS } from './data.js';
 import {
   GRID, toScreen, ZONES, DESKS, MEETING_SEATS, PRESENTER, IMAM, MAKMUM, WUDHU, BUFFET, COFFEE,
@@ -1000,7 +1000,7 @@ function renderProfile() {
       <div><h3>${a.name}</h3><p class="model">${a.model}</p></div></div>
     <p class="role">${a.role}</p>
     <dl><dt>Atasan</dt><dd>${a.lead ? byId[a.lead].name : '— (Lead of Team)'}</dd><dt>Status</dt><dd>${esc(statusOf(a))}</dd>
-    <dt>Lokasi</dt><dd>${a.present ? (z ? z.name : 'Di jalan kampus') : '-'}</dd>
+    <dt>Lokasi</dt><dd>${a.present ? (z ? z.name : 'Di area kantor') : '-'}</dd>
     ${a.task ? `<dt>Tugas</dt><dd>${esc(a.task.title)}<div class="bar"><i style="width:${Math.round(a.task.progress * 100)}%;background:${a.color}"></i></div></dd>` : ''}</dl>
     <p class="bio">${a.bio}</p>
     <div class="skills">${a.skills.map((s) => `<span>${s}</span>`).join('')}</div>`;
@@ -1052,7 +1052,7 @@ $('#task-form').addEventListener('submit', (e) => {
 planDay();
 renderRooms();
 renderTeam();
-log(`🏢 ${dateStr()}: kampus Kantor AI siap. Dzuhur ${hhmm(state.pt.dzuhur)}, Ashar ${hhmm(state.pt.ashar)}, Maghrib ${hhmm(state.pt.maghrib)} WIB.`, 'meeting');
+log(`🏢 ${dateStr()}: Kantor Rakha siap. Dzuhur ${hhmm(state.pt.dzuhur)}, Ashar ${hhmm(state.pt.ashar)}, Maghrib ${hhmm(state.pt.maghrib)} WIB.`, 'meeting');
 
 let last = performance.now(), uiT = 0;
 function frame(now) {

@@ -1,4 +1,4 @@
-// Data tim, ruangan, dan daftar tugas Kantor AI.
+// Data tim, ruangan, dan daftar tugas Kantor Rakha.
 // Semua koordinat memakai satuan "dunia" 1400 x 900.
 
 export const TEAM = [

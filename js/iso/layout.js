@@ -1,4 +1,4 @@
-// Peta kampus Kantor AI, tampak isometrik (ala game strategi/open world).
+// Peta Kantor Rakha, tampak isometrik (ala game strategi/open world).
 // Koordinat grid: gx ke timur (layar: kanan-bawah), gy ke selatan (layar: kiri-bawah).
 // Utara = -gy (layar: kanan-atas), Barat = -gx (layar: kiri-atas). Kiblat = barat (arah 'nw').
 
@@ -34,7 +34,7 @@ export const ZONES = [
   { id: 'kantin', name: 'Kantin & Pantry', icon: '🍱', x1: 24, y1: 18, x2: 34, y2: 27, floor: 'tile', walls: true,
     doors: [[27, 18], [28, 18], [24, 21], [24, 22]], desc: 'Prasmanan, mesin kopi, kulkas, dan meja makan bersama.' },
   { id: 'plaza', name: 'Plaza & Menara Jam', icon: '🕰️', x1: 17, y1: 15, x2: 23, y2: 21, floor: 'plaza', walls: false,
-    desc: 'Air mancur, menara jam, dan tiang bendera di tengah kampus.' },
+    desc: 'Air mancur, menara jam, dan tiang bendera di tengah kantor.' },
   { id: 'taman', name: 'Taman & Gazebo', icon: '🌳', x1: 13, y1: 21, x2: 23, y2: 31, floor: 'grass', walls: false,
     desc: 'Kolam ikan, bangku taman, dan gazebo untuk santai.' },
   { id: 'lapangan', name: 'Lapangan Olahraga', icon: '🏸', x1: 4, y1: 26, x2: 13, y2: 35, floor: 'court', walls: false,
@@ -42,7 +42,7 @@ export const ZONES = [
   { id: 'parkir', name: 'Parkiran', icon: '🚗', x1: 26, y1: 29, x2: 37, y2: 37, floor: 'asphalt', walls: false,
     desc: 'Parkir mobil dan motor karyawan.' },
   { id: 'gerbang', name: 'Gerbang & Pos Satpam', icon: '🛂', x1: 17, y1: 34, x2: 25, y2: 38, floor: 'plaza', walls: false,
-    desc: 'Pintu masuk kampus dan mesin absensi sidik jari.' },
+    desc: 'Pintu masuk kantor dan mesin absensi sidik jari.' },
 ];
 
 // ---------- Jalan setapak ----------

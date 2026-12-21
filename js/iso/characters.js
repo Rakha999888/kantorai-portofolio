@@ -1,4 +1,4 @@
-// Karakter chibi isometrik untuk kampus Kantor AI (Canvas 2D murni, tanpa library).
+// Karakter chibi isometrik untuk Kantor Rakha (Canvas 2D murni, tanpa library).
 //
 // Teknik: setiap karakter adalah rig 3D kecil (pinggul, dada, kepala, lengan & kaki
 // dengan IK dua ruas). Sendi diproyeksikan dengan proyeksi ortografis isometrik

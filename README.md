@@ -1,8 +1,8 @@
-# Kantor AI 🏢
+# Kantor Rakha 🏢
 
-Kampus kantor **open world tampak atas (isometrik)** bergaya game strategi mobile. Lima karyawan menjalani hari kerja yang hidup mengikuti jam WIB: datang dan absen di gerbang, briefing, kerja, ngopi, **sholat berjamaah**, makan siang, main bulu tangkis, rapat, sampai pulang. Dibuat dengan Canvas 2D biasa, tanpa library.
+Kantor **open world tampak atas (isometrik)** bergaya game strategi mobile. Lima karyawan menjalani hari kerja yang hidup mengikuti jam WIB: datang dan absen di gerbang, briefing, kerja, ngopi, **sholat berjamaah**, makan siang, main bulu tangkis, rapat, sampai pulang. Dibuat dengan Canvas 2D biasa, tanpa library.
 
-![Kampus Kantor AI](docs/preview.png)
+![Kantor Rakha](docs/preview.png)
 ![Kantor Utama](docs/kantor.png)
 ![Sholat Dzuhur berjamaah](docs/sholat.png)
 ![Makan siang di kantin](docs/kantin.png)
@@ -38,7 +38,7 @@ Jam besar (analog + digital) selalu tampil di pojok kiri atas, lengkap dengan ta
 
 Waktu sholat dihitung untuk Jakarta setiap hari dengan metode Kemenag RI (Subuh 20°, Isya 18°, Ashar Syafi'i, ihtiyath 2 menit). Siang dan malam berganti mengikuti jam, dan lampu taman menyala saat gelap.
 
-## Area kampus
+## Area kantor
 
 Kantor Utama · Ruang Rapat · Mushola & Tempat Wudhu · Kantin & Pantry · Plaza & Menara Jam · Taman, Kolam & Gazebo · Lapangan Bulu Tangkis · Toilet · Parkiran · Gerbang & Pos Satpam.
 
@@ -55,7 +55,7 @@ Kantor Utama · Ruang Rapat · Mushola & Tempat Wudhu · Kantin & Pantry · Plaz
 
 ## Kontrol
 
-Seret untuk menjelajah, scroll atau cubit untuk zoom, klik dua kali untuk melihat seluruh kampus. Klik karakter untuk melihat profil dan mengikutinya. Tombol area untuk lompat ke lokasi, "Agenda berikutnya" untuk mempercepat waktu, dan kolom "Kirim ke Budi" untuk memberi tugas.
+Seret untuk menjelajah, scroll atau cubit untuk zoom, klik dua kali untuk melihat seluruh Kantor Rakha. Klik karakter untuk melihat profil dan mengikutinya. Tombol area untuk lompat ke lokasi, "Agenda berikutnya" untuk mempercepat waktu, dan kolom "Kirim ke Budi" untuk memberi tugas.
 
 ## Menjalankan
 

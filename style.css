@@ -161,9 +161,9 @@ canvas { display: block; touch-action: none; }
 .stats .agenda span { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
 .stats .prayer span { font-size: 14px; color: #9be3b4; }
 .brand p { font-variant-numeric: tabular-nums; }
-.floors { display: flex; gap: 6px; flex-wrap: wrap; }
-.floors button { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--muted); }
-.floors button:hover { color: var(--text); border-color: var(--orange); }
+.zones { display: flex; gap: 6px; flex-wrap: wrap; }
+.zones button { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--muted); }
+.zones button:hover { color: var(--text); border-color: var(--orange); }
 .pt-card { background: linear-gradient(135deg, rgba(34,120,80,0.22), var(--panel-2)); border: 1px solid #2f5a45; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
 .pt-card h4, .sch-h { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
 .sch-h { margin-top: 12px; }
@@ -180,3 +180,8 @@ canvas { display: block; touch-action: none; }
 .sch li.now time { color: var(--orange-2); }
 #log li.pray p { color: #a7f3c4; }
 #log li.arrive p, #log li.home p { color: #c9ced6; }
+
+.brand h1, .tabs button, .zones button, .speed button, .task-form button, .ghost { font-family: 'Baloo 2', Inter, system-ui, sans-serif; }
+.brand h1 { font-size: 24px; }
+.canvas-wrap { background: #5c965c; cursor: grab; }
+.zones button { font-weight: 700; }

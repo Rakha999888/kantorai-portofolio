@@ -184,8 +184,8 @@ function bake(w, h, H, dir, n, fn, extraTop = 0) {
 }
 
 // ======================= TANAH =======================
-const BOUNDS = { x: -1310, y: -210, w: 2620, h: 1560 };
-const GB = { x: -1290, y: -4, w: 2580, h: 1318 };
+const BOUNDS = { x: -1310, y: -210, w: 2620, h: 1650 };
+const GB = { x: -1290, y: -4, w: 2580, h: 1432 };
 const zoneOf = (i, j) => ZONES.find((z) => i >= z.x1 && i < z.x2 && j >= z.y1 && j < z.y2) || null;
 const isDoor = (i, j) => ZONES.some((z) => (z.doors || []).some(([dx, dy]) => dx === i && dy === j));
 function tileType(i, j) {
@@ -307,22 +307,87 @@ function buildGround() {
   c.lineJoin = 'round';
   const N = GRID.w;
 
-  // sisi pulau (tanah)
-  const slab = 30;
+  // sisi pulau: tebing batu tinggi berlapis (bukan tanah tipis), deterministik via hash()
   const L = px(0, N), Bt = px(N, N), R = px(N, 0);
-  poly(c, [L, Bt, [Bt[0], Bt[1] + slab], [L[0], L[1] + slab]], '#8B6A47');
-  poly(c, [Bt, R, [R[0], R[1] + slab], [Bt[0], Bt[1] + slab]], '#6E5238');
-  for (let k = 0; k < 40; k++) { // bongkahan batu di sisi tanah
-    const a = px(k, N), b = px(k + 1, N);
-    const col = hash(k, 1, 1) < 0.5 ? '#9C7A55' : '#7D5E3E';
-    poly(c, [[a[0], a[1] + 8], [b[0], b[1] + 8], [b[0], b[1] + 8 + 8 + hash(k, 2) * 10], [a[0], a[1] + 8 + 8 + hash(k, 2) * 10]], col);
-    const a2 = px(N, k), b2 = px(N, k + 1);
-    poly(c, [[a2[0], a2[1] + 8], [b2[0], b2[1] + 8], [b2[0], b2[1] + 16 + hash(k, 3) * 10], [a2[0], a2[1] + 16 + hash(k, 3) * 10]], hash(k, 4, 1) < 0.5 ? '#7B5C3F' : '#624830');
+  const FH = 118, SEG = 160, LIP = 7;     // tinggi tebing di sudut depan, resolusi sepanjang sisi, tebal rumput
+  const top = (f, k) => { // f=0: sisi kiri L->Bt (lebih terang), f=1: sisi kanan Bt->R (lebih gelap)
+    const A = f ? Bt : L, B = f ? R : Bt, s = k / SEG;
+    return [A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s];
+  };
+  // kedalaman bawah: terbesar di sudut depan (Bt), menyusut dan bergerigi ke sudut belakang
+  const depth = (f, k) => {
+    const t = f ? 1 - k / SEG : k / SEG;
+    const base = FH * (0.42 + 0.58 * Math.pow(t, 1.4));
+    if (k === 0 || k === SEG) return base;
+    const jag = (hash(k, 11 + f, 5) - 0.5) * 12 * (0.35 + 0.65 * t);
+    const tooth = hash(k, 17 + f, 3) > 0.9 ? 4 + hash(k, 19 + f, 4) * 8 : 0;
+    return Math.max(12, base + jag + tooth);
+  };
+  const at = (f, k, frac, wob = 0) => { const p = top(f, k); return [p[0], p[1] + depth(f, k) * frac + wob]; };
+  const wob = (f, k, b) => Math.sin(k * 0.19 + b * 1.7 + f * 2.3) * 1.6 + (hash(k, 40 + b, f) - 0.5) * 2.4;
+  const BANDS = [[0, 0.36], [0.36, 0.68], [0.68, 1]];
+  const PAL = [['#B9AA94', '#A39279', '#8C7C66'], ['#8F7D68', '#7C6B58', '#675848']];
+  // 3 pita lapisan batuan yang mengikuti sisi isometrik
+  for (let f = 0; f < 2; f++) BANDS.forEach(([f0, f1], b) => {
+    const w0 = (k) => (f0 > 0 ? wob(f, k, b) : 0), w1 = (k) => (f1 < 1 ? wob(f, k, b + 1) : 0);
+    c.beginPath();
+    for (let k = 0; k <= SEG; k++) { const [x, y] = at(f, k, f0, w0(k)); if (k) c.lineTo(x, y); else c.moveTo(x, y); }
+    for (let k = SEG; k >= 0; k--) { const [x, y] = at(f, k, f1, w1(k)); c.lineTo(x, y); }
+    c.closePath(); c.fillStyle = PAL[f][b]; c.fill();
+    if (f1 < 1) { // garis batas lapisan
+      c.beginPath();
+      for (let k = 0; k <= SEG; k++) { const [x, y] = at(f, k, f1, w1(k)); if (k) c.lineTo(x, y); else c.moveTo(x, y); }
+      c.strokeStyle = 'rgba(50,40,44,0.3)'; c.lineWidth = 1; c.stroke();
+    }
+  });
+  // garis sudut depan (pertemuan dua sisi)
+  c.strokeStyle = 'rgba(42,34,51,0.35)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(Bt[0], Bt[1]); c.lineTo(...at(0, SEG, 1)); c.stroke();
+  // retakan gelap
+  c.lineCap = 'round';
+  for (let f = 0; f < 2; f++) for (let n = 0; n < 6; n++) {
+    const k = 10 + Math.floor(hash(f, n, 50) * (SEG - 20));
+    if (depth(f, k) < 70) continue;
+    let [x, y] = at(f, k, 0.12 + hash(f, n, 51) * 0.4);
+    c.beginPath(); c.moveTo(x, y);
+    for (let s = 0; s < 3; s++) {
+      x += (hash(f * 10 + n, s, 52) - 0.5) * 6; y += 3 + hash(f * 10 + n, s, 53) * 3;
+      c.lineTo(x, y);
+    }
+    c.strokeStyle = 'rgba(36,26,34,0.55)'; c.lineWidth = 1.1; c.stroke();
   }
-  poly(c, [L, Bt, [Bt[0], Bt[1] + 7], [L[0], L[1] + 7]], '#5FA83E');
-  poly(c, [Bt, R, [R[0], R[1] + 7], [Bt[0], Bt[1] + 7]], '#43762B');
+  // bibir rumput di atas (bergerigi tipis)
+  for (let f = 0; f < 2; f++) {
+    c.beginPath();
+    for (let k = 0; k <= SEG; k++) { const [x, y] = top(f, k); if (k) c.lineTo(x, y); else c.moveTo(x, y); }
+    for (let k = SEG; k >= 0; k--) { const [x, y] = top(f, k); c.lineTo(x, y + LIP + hash(k, 80 + f, 1) * 4); }
+    c.closePath(); c.fillStyle = f ? '#43762B' : '#5FA83E'; c.fill();
+  }
+  // semak lumut kecil di bawah bibir
+  for (let f = 0; f < 2; f++) for (let k = 4; k < SEG - 4; k++) {
+    if (hash(k, 60 + f, 2) > 0.07) continue;
+    const [x, y] = top(f, k), ty = y + LIP + 2;
+    c.fillStyle = hash(k, 61 + f, 3) < 0.5 ? '#5FA83E' : '#7CC65A';
+    c.beginPath(); c.ellipse(x, ty, 5, 2.6, 0, 0, TAU); c.fill();
+    c.strokeStyle = '#4E9136'; c.lineWidth = 1.2; c.beginPath();
+    c.moveTo(x - 3, ty); c.lineTo(x - 4, ty - 4); c.moveTo(x, ty); c.lineTo(x, ty - 5); c.moveTo(x + 3, ty); c.lineTo(x + 4, ty - 3.5); c.stroke();
+  }
+  // akar menggantung dari bibir
+  for (let f = 0; f < 2; f++) for (let k = 6; k < SEG - 6; k++) {
+    if (hash(k, 70 + f, 4) > 0.03) continue;
+    const len = 9 + hash(k, 72 + f, 5) * 12;
+    if (depth(f, k) < LIP + len + 10) continue;
+    const [x, y] = top(f, k), y0 = y + LIP - 1, sw = (hash(k, 74 + f, 6) - 0.5) * 6;
+    c.strokeStyle = '#6B4A2E'; c.lineWidth = 1.7; c.beginPath();
+    c.moveTo(x, y0); c.quadraticCurveTo(x + sw, y0 + len * 0.6, x + sw * 0.5, y0 + len); c.stroke();
+    c.strokeStyle = '#8A6642'; c.lineWidth = 0.8; c.beginPath();
+    c.moveTo(x + 1, y0); c.quadraticCurveTo(x + sw + 1, y0 + len * 0.6, x + sw * 0.5 + 1, y0 + len * 0.9); c.stroke();
+  }
+  // siluet bawah dan sisi luar
   c.strokeStyle = 'rgba(42,34,51,0.5)'; c.lineWidth = 1.5;
-  c.beginPath(); c.moveTo(L[0], L[1] + slab); c.lineTo(Bt[0], Bt[1] + slab); c.lineTo(R[0], R[1] + slab); c.stroke();
+  c.beginPath(); c.moveTo(L[0], L[1]);
+  for (let f = 0; f < 2; f++) for (let k = f ? 1 : 0; k <= SEG; k++) { const [x, y] = at(f, k, 1); c.lineTo(x, y); }
+  c.lineTo(R[0], R[1]); c.stroke();
 
   // semua ubin, belakang ke depan
   for (let s = 0; s < 2 * N - 1; s++) {
@@ -1301,9 +1366,9 @@ export function createWorld() {
   function drawOverlay(ctx, t, clock) {
     const { multiply: M, overlay: O, night } = tint(clock);
     ctx.save();
-    ctx.beginPath(); ctx.rect(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); ctx.clip();
-    if (M[3] > 0.003) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(${M[0] | 0},${M[1] | 0},${M[2] | 0},${M[3]})`; ctx.fillRect(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); }
-    if (O[3] > 0.003) { ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = `rgba(${O[0]},${O[1]},${O[2]},${O[3]})`; ctx.fillRect(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); }
+    // warna siang/malam menutupi seluruh layar (kampus + latar gunung) supaya tidak ada sambungan
+    if (M[3] > 0.003) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(${M[0] | 0},${M[1] | 0},${M[2] | 0},${M[3]})`; ctx.fillRect(-1e5, -1e5, 2e5, 2e5); }
+    if (O[3] > 0.003) { ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = `rgba(${O[0]},${O[1]},${O[2]},${O[3]})`; ctx.fillRect(-1e5, -1e5, 2e5, 2e5); }
     // awan: bayangan lembut melayang di siang hari
     const dayAmt = 1 - Math.min(1, night * 1.5);
     if (dayAmt > 0.02) {

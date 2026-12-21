@@ -17,6 +17,8 @@ const chance = (p) => Math.random() < p;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- Waktu ----------
+import { createBackdrop } from './iso/backdrop.js';
+const backdrop = createBackdrop();
 const REAL_SEC_PER_MIN = 1.5;  // 1 menit kantor = 1,5 detik nyata pada 1x
 const PRAY_SEC_PER_MIN = 9;    // saat sholat berlangsung jam diperlambat supaya gerakannya wajar
 const WALK = 2.6;              // ubin per menit kantor
@@ -618,9 +620,8 @@ function draw(t) {
   const { dpr, zoom } = cam;
   const tint = world.tint(state.clock);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // latar di luar pulau kampus, ikut gelap-terang
-  const [r, g, b] = tint.night > 0.5 ? [22, 34, 52] : [92, 150, 92];
-  ctx.fillStyle = `rgb(${r},${g},${b})`; ctx.fillRect(0, 0, cam.cw, cam.ch);
+  // latar pegunungan di luar dataran tinggi kampus, ikut jam dan kamera
+  backdrop.draw(ctx, cam.cw, cam.ch, { camX: cam.x, camY: cam.y, zoom, clock: state.clock, night: tint.night, t });
   ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * (cam.cw / 2 - cam.x * zoom), dpr * (cam.ch / 2 - cam.y * zoom));
   world.drawGround(ctx, t, state.clock);
   const info = {

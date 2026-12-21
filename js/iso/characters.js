@@ -20,6 +20,8 @@ export const POSES = [
   'stand', 'walk', 'sit', 'type', 'eat', 'drink', 'talk', 'phone', 'read', 'stretch',
   'present', 'sleep', 'yawn', 'wave', 'wudhu', 'badminton',
   'pray_qiyam', 'pray_ruku', 'pray_sujud', 'pray_duduk', 'pray_salam',
+  // kebiasaan kecil (bisa berdiri atau duduk lewat opts.sitting)
+  'think', 'rub_eyes', 'check_watch', 'scroll', 'neck', 'tidy', 'shoes', 'sleeve',
 ];
 
 // ---------------------------------------------------------------- konstanta
@@ -37,8 +39,10 @@ const CAM = Math.PI / 4;      // arah horizontal kamera
 
 const PRAY = new Set(['pray_qiyam', 'pray_ruku', 'pray_sujud', 'pray_duduk', 'pray_salam']);
 const SEATED = new Set(['sit', 'type', 'eat', 'sleep']);
-const WALKABLE = new Set(['stand', 'walk', 'talk', 'phone', 'drink', 'read', 'wave', 'yawn', 'present', 'eat']);
-const PROP_POSE = { drink: 'coffee', eat: 'food', phone: 'phone', read: 'book', badminton: 'racket' };
+const WALKABLE = new Set(['stand', 'walk', 'talk', 'phone', 'drink', 'read', 'wave', 'yawn', 'present', 'eat', 'scroll', 'check_watch']);
+const PROP_POSE = { drink: 'coffee', eat: 'food', phone: 'phone', read: 'book', badminton: 'racket', scroll: 'phone' };
+// pose yang memakai kedua tangan: barang bawaan disimpan dulu (tidak digambar)
+const HANDS_BUSY = new Set(['type', 'sleep', 'stretch', 'yawn', 'wave', 'think', 'rub_eyes', 'check_watch', 'neck', 'tidy', 'shoes', 'sleeve']);
 const DIR_ANG = { se: 0, sw: Math.PI / 2, nw: Math.PI, ne: -Math.PI / 2, s: Math.PI / 4, e: -Math.PI / 4, n: -3 * Math.PI / 4, w: 3 * Math.PI / 4, right: -Math.PI / 4, left: 3 * Math.PI / 4 };
 
 // ---------------------------------------------------------------- util
@@ -420,6 +424,99 @@ P.badminton = (t, c, o) => {
   r.swing = k > 0.5 && k < 0.7 ? 1 - Math.abs(k - 0.58) / 0.12 : 0;
   return r;
 };
+// ---- kebiasaan kecil (semua memakai baseFor: bisa berdiri atau duduk di kursi)
+// garuk kepala sambil mikir: tangan kanan di sisi kepala, tangan kiri di dagu, mata melirik ke atas
+P.think = (t, c, o) => {
+  const r = baseFor(t, c, o, 'think');
+  const k = ((t / 4) + c.seed) % 1;
+  const scr = bell(k, 0.05, 0.6) * Math.sin(t * 13) * 0.9;
+  r.hr = HD(r, -0.5, 9.2, 4.5 + scr); r.arm = 1.22; r.er = [-0.2, 1, 0.7];
+  r.hl = HD(r, 8.6, -0.5, -9.5); r.el = [-0.4, -1, -0.9];
+  r.hR = 0.12 + scr * 0.03; r.hP = -0.06; r.hY = 0.18;
+  r.lx = 0.7; r.ly = -0.9; r.brow = 0.45; r.mouth = 'flat'; r.smile = 0.1;
+  return r;
+};
+// kucek mata (lelah setelah lama menatap layar)
+P.rub_eyes = (t, c, o) => {
+  const r = baseFor(t, c, o, 'rub_eyes');
+  const k = ((t / 3.5) + c.seed) % 1;
+  const up = bell(k, 0.05, 0.75);
+  const rub = Math.sin(t * 11) * up;
+  r.hl = mix(r.hl, HD(r, 9.6, -3.4 + rub * 0.9, 0.6 + Math.cos(t * 11) * 0.5), up);
+  r.hr = mix(r.hr, HD(r, 9.6, 3.4 - rub * 0.9, 0.6 - Math.cos(t * 11) * 0.5), up);
+  r.arm = 1 + 0.22 * up; r.el = [-0.3, -1, -0.8]; r.er = [-0.3, 1, -0.8];
+  r.hP = 0.14 * up; r.lid = up > 0.3 ? 1 : 0.5; r.eyes = up > 0.3 ? 'closed' : 'open';
+  r.mouth = 'flat'; r.brow = -0.3; r.emo = 'tired';
+  return r;
+};
+// lirik jam tangan (menjelang sholat, makan siang, atau pulang)
+P.check_watch = (t, c, o) => {
+  const r = baseFor(t, c, o, 'check_watch');
+  r.hl = H(r, 9.5, -1.5, -2.2); r.el = [-0.3, -1, -0.9]; r.arm = 1.05;
+  r.hP = 0.38; r.hY = -0.32; r.ly = 1; r.lx = -0.6; r.brow = 0.2;
+  r.watch = 1;
+  return r;
+};
+// baca chat di HP dengan dua tangan (beda dengan 'phone' = menelepon)
+P.scroll = (t, c, o) => {
+  const r = baseFor(t, c, o, 'scroll');
+  const thumb = Math.max(0, Math.sin(t * 6 + c.seed * 3)) * 0.7;
+  r.hr = H(r, 8.4, 1.6, -4.6 + thumb * 0.4); r.hl = H(r, 8, -2.2, -5); r.arm = 1.05;
+  r.er = [-0.6, 1, -0.9]; r.el = [-0.6, -1, -0.9];
+  r.hP = 0.42; r.hY = vnoise(t * 0.3 + c.seed) * 0.08; r.ly = 1; r.lx = vnoise(t * 0.9) * 0.5;
+  r.smile = 0.6 + vnoise(t * 0.4 + c.seed) * 0.4;
+  return r;
+};
+// regang leher: tangan di tengkuk, kepala miring kiri-kanan
+P.neck = (t, c, o) => {
+  const r = baseFor(t, c, o, 'neck');
+  const k = ((t / 4.5) + c.seed) % 1;
+  const tilt = 0.55 + 0.45 * Math.sin(k * TAU);   // kepala dimiringkan menjauhi tangan, pelan-pelan
+  r.hr = HD(r, -1.5, 8.2, -8.5 + tilt); r.arm = 1.12; r.er = [-0.2, 1, 0.1];
+  r.hl = H(r, 1, -11, -8); r.el = [-0.6, -1, 0];
+  r.hR = -tilt * 0.36; r.hP = -0.04; r.head[1] -= tilt * 1.4;
+  r.lid = 0.8; r.eyes = Math.abs(tilt) > 0.5 ? 'closed' : 'open'; r.mouth = 'o'; r.mo = 0.2;
+  return r;
+};
+// rapikan meja: tumpuk kertas, geser keyboard, tutup laptop
+P.tidy = (t, c, o) => {
+  const r = baseFor(t, c, o, 'tidy');
+  const k = ((t / 2.6) + c.seed) % 1;
+  const sw = Math.sin(k * TAU);
+  r.chest[0] += 2.5; r.head[0] += 3.5; r.head[2] -= 1;
+  const zz = o.sitting ? DESK + 2 : DESK + 3;
+  r.hl = [14 + sw * 1.5, -5 + sw * 2.5, zz + Math.max(0, -sw) * 1.5];
+  r.hr = [14 - sw * 1.5, 5 + sw * 2.5, zz + Math.max(0, sw) * 1.5];
+  r.el = [-0.3, -1, -0.6]; r.er = [-0.3, 1, -0.6]; r.arm = 1.12;
+  r.hP = 0.45; r.ly = 1; r.lx = sw * 0.5; r.over = 'arms';
+  return r;
+};
+// pakai / lepas sepatu di rak sandal: membungkuk, tangan ke sepatu kanan
+P.shoes = (t, c, o) => {
+  const r = base(); const b = breath(t, c);
+  const k = ((t / 2.2) + c.seed) % 1;
+  const tug = Math.sin(k * TAU) * 0.8;
+  r.pel = [-2.5, 0, 16.5]; r.chest = [5.5, 0, 22.5 + b * 0.2]; r.head = [15, 0, 27 + b * 0.2];
+  r.fl = [-1.5, -4.8, 3]; r.fr = [4.5, 4.2, 3.4 + Math.max(0, tug) * 0.6];
+  r.kl = [1, -0.2, 0.2]; r.kr = [1, 0.2, 0.3];
+  r.hr = [7 + tug * 0.6, 5.6, 6.5]; r.hl = [6.5, 2.2, 7.5 - tug * 0.4]; r.arm = 1.16;
+  r.el = [0.3, -1, 0.6]; r.er = [0.3, 1, 0.6];
+  r.hP = 0.95; r.ly = 1; r.lid = 0.3; r.smile = 0.3;
+  return r;
+};
+// gulung / turunkan lengan baju (sebelum dan sesudah wudhu)
+P.sleeve = (t, c, o) => {
+  const r = baseFor(t, c, o, 'sleeve');
+  const k = ((t / 3) + c.seed) % 1;
+  const side = k < 0.5 ? 1 : -1;
+  const roll = Math.sin(t * 9) * 0.8;
+  const fore = H(r, 7.5, side * 5.5, -6.5);
+  const grip = H(r, 8.8 + roll * 0.4, side * 2.2, -5.2 + roll);
+  if (side > 0) { r.hr = fore; r.hl = grip; } else { r.hl = fore; r.hr = grip; }
+  r.el = [-0.6, -1, -0.8]; r.er = [-0.6, 1, -0.8];
+  r.hP = 0.4; r.hY = side * 0.2; r.ly = 1; r.lx = side * 0.4;
+  return r;
+};
 // ---- sholat (selalu tenang, tanpa goyangan idle)
 P.pray_qiyam = (t, c, o) => {
   const r = standBase(t, c, true);
@@ -558,13 +655,13 @@ export function createCharacter(member) {
     const covered = pray || pose === 'wudhu';
     const mukena = covered && female;
     const peci = covered && !female;
-    const barefoot = pray;
+    const barefoot = pray || (!!o.barefoot && pose !== 'shoes');
     let prop = covered ? null : (PROP_POSE[pose] ? (o.hold || PROP_POSE[pose]) : (o.hold || null));
     if (pose === 'badminton') prop = 'racket';
-    if (prop && !PROP_POSE[pose] && pose !== 'sleep' && pose !== 'type' && pose !== 'wave' && pose !== 'stretch' && pose !== 'yawn') {
+    if (prop && !PROP_POSE[pose] && !HANDS_BUSY.has(pose)) {
       if (pose === 'walk' || pose === 'stand' || pose === 'sit' || pose === 'talk' || pose === 'present' || o.moving) holdRight(r);
     }
-    if (pose === 'type' || pose === 'sleep' || pose === 'stretch' || pose === 'yawn' || pose === 'wave') prop = null;
+    if (HANDS_BUSY.has(pose)) prop = null;
 
     // --- ekspresi
     const emo = o.emotion || r.emo || 'neutral';
@@ -752,6 +849,12 @@ export function createCharacter(member) {
     cap(shR, 3.6, elR, 3.2, sleeve); cap(elR, 3.2, wrR, 2.9, sleeve, ovArm);
     const handL = sph(wrL, 3.2, skin, ovArm), handR = sph(wrR, 3.2, skin, ovArm);
     handL.d += 0.3; handR.d += 0.3;
+    if (r.watch) {
+      // jam tangan di pergelangan kiri, kacanya berkilat
+      const wa = madd(wrL, nrm(sub(elL, wrL)), 2.6);
+      sph(wa, 2.1, '#2b2f3e', { noInk: true }).d = handL.d + 0.05;
+      sph(add(wa, [0, 0, 1.2]), 1.2, '#dff3ff', { noOut: true }).d = handL.d + 0.1;
+    }
     if (r.fingers) {
       // jari-jari mengetik: tiga ruas kecil di depan tiap telapak, naik-turun bergantian
       for (const [wr, el, hd, tp, sd] of [[wrL, elL, handL, r.tapL || 0, -1], [wrR, elR, handR, r.tapR || 0, 1]]) {
@@ -1009,8 +1112,8 @@ export function createCharacter(member) {
     function addProp(kind) {
       const hRw = wrR, hLw = wrL;
       const dR = DEP(hRw);
-      if (kind === 'coffee' || kind === 'bottle') {
-        const isB = kind === 'bottle';
+      if (kind === 'coffee' || kind === 'bottle' || kind === 'mug') {
+        const isB = kind === 'bottle', isM = kind === 'mug';
         const bot = add(hRw, add(mul(F, isB ? 0.6 : 1.4), [0, 0, isB ? -3.5 : -2.6]));
         fn(DEP(bot) + 0.5, (cx, pass) => {
           const rad = isB ? 1.8 : 2.5, h = isB ? 8.5 : 5.2;
@@ -1018,10 +1121,11 @@ export function createCharacter(member) {
           for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; const off = [Math.cos(a) * rad, Math.sin(a) * rad, 0]; pts.push(S2(add(bot, off))); const q = S2(add(bot, [off[0], off[1], h])); pts.push(q); tp.push(q); }
           const hl = hull(pts);
           if (pass === 0) { cx.fillStyle = OUT; cx.strokeStyle = OUT; cx.lineWidth = OL * 2; cx.lineJoin = 'round'; cx.beginPath(); polyPath(cx, hl); cx.fill(); cx.stroke(); return; }
-          cx.fillStyle = isB ? '#58b4ee' : '#fbf7ef'; cx.beginPath(); polyPath(cx, hl); cx.fill();
+          // mug = cangkir dari meja sendiri (oranye; biru untuk Budi), sama dengan yang ada di meja
+          cx.fillStyle = isB ? '#58b4ee' : isM ? (lead ? '#3E86D9' : '#E8832A') : '#fbf7ef'; cx.beginPath(); polyPath(cx, hl); cx.fill();
           cx.fillStyle = isB ? '#9fd8fa' : '#5b3620'; cx.beginPath(); polyPath(cx, tp); cx.fill();
           const mid = add(bot, [0, 0, h * 0.5]);
-          cx.fillStyle = isB ? '#ffffff' : accent; cx.fillRect(PX(mid) - rad * 0.55, PYf(mid) - 1, rad * 1.1, 2);
+          cx.fillStyle = isB || isM ? '#ffffff' : accent; cx.fillRect(PX(mid) - rad * 0.55, PYf(mid) - 1, rad * 1.1, 2);
           if (!isB) { // uap kopi
             cx.strokeStyle = 'rgba(255,255,255,0.65)'; cx.lineWidth = 1;
             const tp0 = add(bot, [0, 0, h]);
@@ -1114,7 +1218,8 @@ export function createCharacter(member) {
     }
 
     // ================================================================ render
-    if (r.over === 'upper') for (let i = ovFrom; i < L.length; i++) L[i].ov = 1;
+    // kebiasaan lain di kursi meja (minum, mikir, cek HP): seluruh badan atas digambar ulang di atas meja
+    if (r.over === 'upper' || (o.overDesk && !r.over)) for (let i = ovFrom; i < L.length; i++) L[i].ov = 1;
     // pass kedua (dipanggil setelah meja digambar): hanya tangan/kepala yang ada di atas meja
     if (o.overDesk) { L = L.filter((p) => p.ov); if (!L.length) return; }
     L.sort((a, b) => a.d - b.d);

@@ -553,9 +553,15 @@ K.desk = { H: 44, build(g, o) {
   g.box(0.7, 0.28, 0.88, 0.68, 22, 23.2, '#E4E7EB');
   g.fn(0.7, 0.28, 0.88, 0.68, 23.2, 23.3, (c) => { c.strokeStyle = 'rgba(80,90,100,0.45)'; c.lineWidth = 0.8; for (let k = 1; k < 3; k++) { const p = g.P(0.7 + k * 0.06, 0.3, 23.3), q = g.P(0.7 + k * 0.06, 0.66, 23.3); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); } });
   g.box(0.74, 0.78, 0.82, 0.86, 22, 23.4, '#E4E7EB', { noStroke: true });
-  MUG(g, 0.3, 0.82, 22, '#E8832A');
   g.box(0.2, 0.2, 0.4, 0.45, 22, 22.6, '#FFFFFF', { noStroke: true, noHi: true });
 } };
+// cangkir meja digambar dinamis: hilang sebentar saat pemiliknya sedang minum dari cangkir itu
+const deskMug = (u, v, z, col) => (c, o, t, clock, info) => {
+  if (info && info.mugAway && info.mugAway.has(o.gx + ',' + o.gy)) return;
+  const n = o.w, rc = o.dir === 'nw' ? [n - u, n - v] : [u, v];
+  drawCyl(c, { r: 0.07, z0: z, z1: z + 4.5, col, o: {}, c: rc });
+};
+K.desk.dyn = deskMug(0.3, 0.82, 22, '#E8832A');
 K.bigdesk = { H: 56, build(g, o) {
   g.shadow(0.05, 0.1, 1.95, 1.9);
   g.box(0.3, 0.2, 1.75, 0.75, 0, 20, '#80532F'); g.box(0.3, 1.25, 1.75, 1.8, 0, 20, '#80532F');
@@ -575,10 +581,10 @@ K.bigdesk = { H: 56, build(g, o) {
   g.box(1.35, 0.25, 1.5, 0.95, 24.6, 29, '#D9A441');
   g.face('b', 1.35, 0.3, 0.9, 25.6, 28.2, (c, W, H) => { c.fillStyle = '#2E2A44'; c.fillRect(0, 0, W, H); c.fillStyle = '#FFE08A'; c.font = `800 ${H * 0.8}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.translate(W / 2, H / 2); c.scale(1, -1); c.fillText('BUDI', 0, 0.5); c.restore(); });
   g.box(1.45, 1.3, 1.7, 1.65, 24.6, 28, '#F4EBDD', { noStroke: true });
-  MUG(g, 1.55, 1.52, 24.6, '#3E86D9');
   g.fn(1.0, 0.2, 1.5, 0.5, 24.6, 25, (c) => { poly(c, [g.P(1.0, 0.3, 24.6), g.P(1.3, 0.3, 24.6), g.P(1.3, 0.6, 24.6), g.P(1.0, 0.6, 24.6)], '#FFFFFF', 'rgba(42,34,51,0.25)', 0.8); });
   g.box(1.75, 0.25, 1.9, 1.75, 6, 20, '#6E4524', { noStroke: true });
 } };
+K.bigdesk.dyn = deskMug(1.55, 1.52, 24.6, '#3E86D9');
 K.chair = { H: 52, build(g, o) {
   const ex = !!o.exec;
   if (ex) {

@@ -109,7 +109,7 @@ O('prayerclock', 29, 6, 2, 1, { wall: true, solid: false });
 O('lamp', 31, 9, 1, 1, { solid: false });
 export const IMAM = { gx: 26.5, gy: 9, dir: 'nw' };
 export const MAKMUM = [ { gx: 28, gy: 7.5 }, { gx: 28, gy: 8.5 }, { gx: 28, gy: 9.5 }, { gx: 28, gy: 10.5 } ].map((p) => ({ ...p, dir: 'nw' }));
-export const WUDHU = [25.5, 26.5, 27.5].map((gx) => ({ gx, gy: 13.6, dir: 'ne' }));
+export const WUDHU = [24.5, 25.5, 26.5, 27.5].map((gx) => ({ gx, gy: 13.6, dir: 'ne' }));
 WUDHU.forEach((w) => O('tap', Math.floor(w.gx), 13, 1, 1, { solid: false, dir: 'ne' }));
 O('slipperrack', 28, 13, 1, 1);
 
@@ -136,8 +136,9 @@ O('lamppost', 17, 15, 1, 1); O('lamppost', 22, 17, 1, 1);
 
 // Taman
 O('pond', 15, 24, 3, 3);
-O('gazebo', 19, 25, 3, 3, { solid: false });
-export const GAZEBO = [{ gx: 19.7, gy: 26.2, dir: 'se' }, { gx: 21.3, gy: 26.8, dir: 'nw' }];
+O('gazebo', 19, 25, 3, 3, { solid: true }); // pagar, bangku, dan meja tidak bisa ditembus
+// masuk dari sisi depan yang terbuka (via), lalu duduk di bangku
+export const GAZEBO = [{ gx: 19.7, gy: 26.2, dir: 'se', via: { gx: 19.6, gy: 28.5 } }, { gx: 21.3, gy: 26.8, dir: 'nw', via: { gx: 22.5, gy: 26.9 } }];
 export const BENCHES = [{ gx: 14.5, gy: 22.6, dir: 'se' }, { gx: 18.5, gy: 29.4, dir: 'ne' }];
 O('bench', 14, 22, 1, 1, { dir: 'se', solid: false });
 O('bench', 18, 29, 1, 1, { dir: 'ne', solid: false });

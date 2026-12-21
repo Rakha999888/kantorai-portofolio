@@ -260,14 +260,17 @@ P.sit = (t, c, o) => seatBase(t, c, o.seatW);
 P.type = (t, c, o) => {
   const r = baseFor(t, c, o, 'type');
   const S = o.seatW;
-  r.chest[0] += 1.2; r.head[0] += 2.4; r.head[2] -= 0.6;
-  r.hY = vnoise(t * 0.12 + c.seed * 5) * 0.15; r.hP = 0.12 + vnoise(t * 0.2) * 0.05;
+  // condong ke depan supaya tangan sampai ke keyboard di atas meja
+  r.chest[0] += 3.2; r.chest[2] -= 0.6; r.head[0] += 4.6; r.head[2] -= 1.4;
+  r.hY = vnoise(t * 0.12 + c.seed * 5) * 0.15; r.hP = 0.16 + vnoise(t * 0.2) * 0.05;
   const pause = vnoise(t * 0.4 + c.seed * 3) > 0.45 ? 0 : 1;
-  const tapL = Math.max(0, Math.sin(t * 15 + c.seed * 5)) * 1.0 * pause;
-  const tapR = Math.max(0, Math.sin(t * 13.3 + c.seed * 7 + 1.3)) * 1.0 * pause;
-  r.hl = [11.5, -4.2 + Math.sin(t * 2.1) * 0.5 * pause, DESK + 1.6 + tapL];
-  r.hr = [11.5, 4.2 + Math.sin(t * 1.7 + 1) * 0.5 * pause, DESK + 1.6 + tapR];
-  r.el = [-0.4, -1, -0.6]; r.er = [-0.4, 1, -0.6];
+  const tapL = Math.max(0, Math.sin(t * 15 + c.seed * 5)) * 1.3 * pause;
+  const tapR = Math.max(0, Math.sin(t * 13.3 + c.seed * 7 + 1.3)) * 1.3 * pause;
+  const kx = 15.5 + (o.reach || 0);
+  r.hl = [kx + Math.sin(t * 1.3 + c.seed) * 0.6 * pause, -4.6 + Math.sin(t * 2.1) * 0.7 * pause, DESK + 2.4 + tapL];
+  r.hr = [kx + Math.sin(t * 1.1 + c.seed * 2) * 0.6 * pause, 4.6 + Math.sin(t * 1.7 + 1) * 0.7 * pause, DESK + 2.4 + tapR];
+  r.el = [-0.2, -1, -0.5]; r.er = [-0.2, 1, -0.5];
+  r.fingers = 1; r.tapL = tapL; r.tapR = tapR; r.over = 'arms';
   r.ly = 0.3; r.lx = vnoise(t * 0.8 + c.seed) * 0.8; r.emo = 'focused';
   return r;
 };
@@ -357,7 +360,7 @@ P.sleep = (t, c, o) => {
   r.hl = [11, -3.2, DESK + 1.8]; r.hr = [11.5, 3.6, DESK + 2.1];
   r.el = [0, -1, -0.3]; r.er = [0, 1, -0.3];
   r.fl = [8.5, -4.4, S - 6.5]; r.fr = [9.5, 4.4, S - 6.5];
-  r.lid = 1; r.eyes = 'closed'; r.mouth = 'o'; r.mo = 0.25 + b * 0.1; r.zzz = 1;
+  r.lid = 1; r.eyes = 'closed'; r.mouth = 'o'; r.mo = 0.25 + b * 0.1; r.zzz = 1; r.over = 'upper';
   r.sq = b * 0.02;
   return r;
 };
@@ -546,7 +549,7 @@ export function createCharacter(member) {
       st.key = key;
     }
     if (st.from) {
-      const k = (t - st.t0) / BLEND;
+      const k = (t - st.t0) / (PRAY.has(pose) ? 0.7 : BLEND); // gerakan sholat pelan dan tenang
       if (k >= 1 || k < 0) st.from = null; else r = blendP(st.from, r, smooth(k));
     }
     st.last = cloneP(r);
@@ -614,7 +617,7 @@ export function createCharacter(member) {
     const hS2 = add(mul(hS, cr), mul(hU, sr)); const hU3 = sub(mul(hU, cr), mul(hS, sr)); hS = hS2; hU = hU3;
     const HR = 11;
 
-    const L = [];
+    let L = [];
     const sph = (w, rad, col, extra) => { const p = { k: 0, d: DEP(w), x: PX(w), y: PYf(w), r: rad, col }; if (extra) Object.assign(p, extra); L.push(p); return p; };
     const cap = (a, ra, b, rb, col, extra) => { const p = { k: 1, d: (DEP(a) + DEP(b)) / 2, x1: PX(a), y1: PYf(a), r1: ra, x2: PX(b), y2: PYf(b), r2: rb, col }; if (extra) Object.assign(p, extra); L.push(p); return p; };
     const fn = (d, f) => L.push({ k: 3, d, f });
@@ -743,10 +746,26 @@ export function createCharacter(member) {
 
     // --- lengan
     const sleeve = jacket;
-    cap(shL, 3.6, elL, 3.2, sleeve); cap(elL, 3.2, wrL, 2.9, sleeve);
-    cap(shR, 3.6, elR, 3.2, sleeve); cap(elR, 3.2, wrR, 2.9, sleeve);
-    const handL = sph(wrL, 3.2, skin), handR = sph(wrR, 3.2, skin);
+    const ovFrom = L.length; // bagian setelah ini boleh digambar ulang di atas meja (opts.overDesk)
+    const ovArm = r.over === 'arms' ? { ov: 1 } : null;
+    cap(shL, 3.6, elL, 3.2, sleeve); cap(elL, 3.2, wrL, 2.9, sleeve, ovArm);
+    cap(shR, 3.6, elR, 3.2, sleeve); cap(elR, 3.2, wrR, 2.9, sleeve, ovArm);
+    const handL = sph(wrL, 3.2, skin, ovArm), handR = sph(wrR, 3.2, skin, ovArm);
     handL.d += 0.3; handR.d += 0.3;
+    if (r.fingers) {
+      // jari-jari mengetik: tiga ruas kecil di depan tiap telapak, naik-turun bergantian
+      for (const [wr, el, hd, tp, sd] of [[wrL, elL, handL, r.tapL || 0, -1], [wrR, elR, handR, r.tapR || 0, 1]]) {
+        const fw = nrm([wr[0] - el[0], wr[1] - el[1], 0]);
+        const sideV = [-fw[1], fw[0], 0];
+        for (let j = 0; j < 3; j++) {
+          const off = (j - 1) * 1.5;
+          const lift = Math.max(0, Math.sin(t * 17 + j * 2.1 + sd * 1.3 + c.seed * 4)) * 1.1 * Math.min(1, tp + 0.4);
+          const a = madd(madd(wr, fw, 2.2), sideV, off);
+          const b = add(madd(madd(wr, fw, 4.4), sideV, off * 1.15), [0, 0, -1.6 + lift]);
+          cap(a, 1.15, b, 0.95, skin, { ov: 1 }).d = hd.d + 0.05;
+        }
+      }
+    }
     if (r.point > 0.5) {
       const dirR = nrm(sub(wrR, elR)); const tip = madd(wrR, dirR, 4.2);
       cap(wrR, 1.2, tip, 1, skin).d = handR.d + 0.1;
@@ -1095,6 +1114,9 @@ export function createCharacter(member) {
     }
 
     // ================================================================ render
+    if (r.over === 'upper') for (let i = ovFrom; i < L.length; i++) L[i].ov = 1;
+    // pass kedua (dipanggil setelah meja digambar): hanya tangan/kepala yang ada di atas meja
+    if (o.overDesk) { L = L.filter((p) => p.ov); if (!L.length) return; }
     L.sort((a, b) => a.d - b.d);
     const sq = clamp(r.sq || 0, -0.08, 0.08);
     ctx.save();
@@ -1104,9 +1126,11 @@ export function createCharacter(member) {
     const spread = Math.hypot(head[0] - (anL[0] + anR[0]) / 2, head[1] - (anL[1] + anR[1]) / 2);
     const shx = PX([gx, gy, 0]) * scale, shy = PYf([gx, gy, 0]) * scale;
     const srx = (8.5 + spread * 0.45) * scale, sry = (4.3 + spread * 0.12) * scale;
-    ctx.fillStyle = 'rgba(20,28,40,0.30)';
-    ctx.beginPath(); ctx.ellipse(shx, shy, srx, sry, 0, 0, TAU); ctx.fill();
-    if (o.selected) {
+    if (!o.overDesk) {
+      ctx.fillStyle = 'rgba(20,28,40,0.30)';
+      ctx.beginPath(); ctx.ellipse(shx, shy, srx, sry, 0, 0, TAU); ctx.fill();
+    }
+    if (o.selected && !o.overDesk) {
       const pu = 0.5 + 0.5 * Math.sin(t * 5);
       ctx.strokeStyle = accent; ctx.lineWidth = 2.2;
       ctx.globalAlpha = 0.75 + 0.25 * pu;
@@ -1129,6 +1153,7 @@ export function createCharacter(member) {
     for (let i = 0; i < L.length; i++) renderPrim(ctx, L[i], 1);
 
     // --- efek: Zzz, tetes air, ayunan raket
+    if (o.overDesk) { ctx.restore(); return; }
     if (r.zzz > 0.5) {
       ctx.font = 'bold 9px "Baloo 2", Nunito, system-ui, sans-serif';
       ctx.lineJoin = 'round';

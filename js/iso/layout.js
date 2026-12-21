@@ -68,16 +68,19 @@ const O = (kind, gx, gy, w = 1, h = 1, extra = {}) => { const o = { kind, gx, gy
 export const DESKS = {};
 const staffDesk = (id, gx, gy) => {
   O('desk', gx, gy, 1, 1, { dir: 'nw' });      // monitor menghadap kursi di sisi barat
-  O('chair', gx - 1, gy, 1, 1, { dir: 'se', solid: false });
-  DESKS[id] = { gx: gx - 1 + 0.5, gy: gy + 0.5, dir: 'se' };
+  // kursi didorong mendekat ke meja supaya tangan sampai ke keyboard;
+  // overDepth = kedalaman tepat di depan meja (tangan digambar ulang di atas meja)
+  O('chair', gx - 0.66, gy, 1, 1, { dir: 'se', solid: false });
+  DESKS[id] = { gx: gx - 0.15, gy: gy + 0.5, dir: 'se', overDepth: gx + gy + 1.01 };
 };
 staffDesk('d1', 9, 7);
 staffDesk('d2', 9, 10);
 staffDesk('d3', 13, 7);
 staffDesk('d4', 13, 10);
 O('bigdesk', 14, 12, 2, 2, { dir: 'nw' });     // meja Lead of Team
-O('chair', 13, 12, 1, 1, { dir: 'se', solid: false, exec: true });
-DESKS.lead = { gx: 13.5, gy: 12.5, dir: 'se' };
+// kursi eksekutif di tengah sisi barat meja besar, didorong mendekat ke meja
+O('chair', 13.38, 12.35, 1, 1, { dir: 'se', solid: false, exec: true });
+DESKS.lead = { gx: 13.9, gy: 12.85, dir: 'se', overDepth: 14 + 12 + 3 + 0.01 };
 O('kanban', 6, 6, 2, 1, { dir: 'sw' });
 O('dispenser', 15, 6, 1, 1);
 O('printer', 6, 13, 1, 1);
@@ -142,8 +145,8 @@ for (const [x, y] of [[13, 21], [22, 22], [13, 27], [16, 28], [22, 29], [15, 32]
 for (const [x, y] of [[17, 22], [21, 23], [15, 27]]) O('flowerbed', x, y, 1, 1, { solid: false });
 
 // Lapangan
-O('court', 5, 27, 7, 5, { solid: false });
-O('net', 8, 27, 1, 5, { solid: true });
+O('court', 5, 27, 7, 5, { solid: false, depth: -100 }); // lapangan rata, selalu di bawah pemain
+O('net', 8, 27, 1, 5, { solid: true, depth: 37.5 }); // di antara kedua pemain
 export const COURT = [{ gx: 6.5, gy: 29.5, dir: 'se' }, { gx: 10.5, gy: 29.5, dir: 'nw' }];
 O('bench', 6, 33, 1, 1, { dir: 'ne', solid: false });
 

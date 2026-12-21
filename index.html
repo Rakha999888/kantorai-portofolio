@@ -12,69 +12,67 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true"></span>
-      <div>
-        <h1>Kantor AI</h1>
-        <p>Kampus open world · Lead of Team: <b>Budi</b></p>
-      </div>
-    </div>
-    <div class="stats">
-      <div><span id="stat-present">0/5</span><small>Di kantor</small></div>
-      <div><span id="stat-done">0</span><small>Tugas selesai</small></div>
-      <div><span id="stat-coffee">0</span><small>Kopi ☕</small></div>
-    </div>
-  </header>
+  <main class="canvas-wrap">
+    <div id="tooltip" class="tooltip" hidden></div>
+    <aside id="profile" class="profile" hidden></aside>
 
-  <main class="layout">
-    <section class="stage">
-      <div class="canvas-wrap">
-        <div id="tooltip" class="tooltip" hidden></div>
-        <aside id="profile" class="profile" hidden></aside>
+    <div class="badge-brand" aria-label="Kantor AI">🏢 Kantor AI</div>
+
+    <nav class="dock tabs ui" aria-label="Menu">
+      <button data-tab="team" aria-label="Tim"><span class="ic">👥</span><span class="lb">Tim</span></button>
+      <button data-tab="schedule" aria-label="Jadwal"><span class="ic">📅</span><span class="lb">Jadwal</span></button>
+      <button data-tab="log" aria-label="Aktivitas"><span class="ic">📝</span><span class="lb">Aktivitas</span></button>
+      <button data-tab="rooms" aria-label="Fasilitas"><span class="ic">🏢</span><span class="lb">Fasilitas</span></button>
+      <button data-tab="zones" aria-label="Lokasi"><span class="ic">🗺️</span><span class="lb">Lokasi</span></button>
+      <button data-tab="task" aria-label="Tugas"><span class="ic">✍️</span><span class="lb">Tugas</span></button>
+    </nav>
+
+    <div class="ctrl ui">
+      <button id="btn-skip" class="gbtn" title="Agenda berikutnya" aria-label="Agenda berikutnya">⏭ <span class="lb">Agenda berikutnya</span></button>
+      <div class="speed" role="group" aria-label="Kecepatan">
+        <button data-speed="1">1×</button>
+        <button data-speed="2" class="on">2×</button>
+        <button data-speed="5">5×</button>
+        <button data-speed="10">10×</button>
       </div>
-      <div class="zones" role="group" aria-label="Lompat ke area">
-        <button data-id="all">🗺️ Seluruh kampus</button>
-        <button data-id="kantor">💻 Kantor</button>
-        <button data-id="rapat">📊 Rapat</button>
-        <button data-id="mushola">🕌 Mushola</button>
-        <button data-id="kantin">🍱 Kantin</button>
-        <button data-id="taman">🌳 Taman</button>
-        <button data-id="lapangan">🏸 Lapangan</button>
-        <button data-id="gerbang">🛂 Gerbang</button>
-      </div>
-      <div class="controls">
-        <form id="task-form" class="task-form">
-          <input id="task-input" type="text" maxlength="80" placeholder="Beri tugas ke Budi, mis. &quot;Desain logo baru&quot; atau &quot;Perbaiki bug login&quot;" />
-          <button type="submit">Kirim ke Budi</button>
-        </form>
-        <button id="btn-skip" class="ghost">⏭ Agenda berikutnya</button>
-        <div class="speed" role="group" aria-label="Kecepatan">
-          <button data-speed="1">1×</button>
-          <button data-speed="2" class="on">2×</button>
-          <button data-speed="5">5×</button>
-          <button data-speed="10">10×</button>
+    </div>
+
+    <section class="sheet ui" id="sheet" hidden>
+      <header class="sheet-h"><h2 id="sheet-title">Tim</h2><button class="sheet-x" id="sheet-close" aria-label="Tutup">✕</button></header>
+      <div id="panel-team" class="panel" hidden>
+        <div class="stats">
+          <div><span id="stat-present">0/5</span><small>Di kantor</small></div>
+          <div><span id="stat-done">0</span><small>Tugas selesai</small></div>
+          <div><span id="stat-coffee">0</span><small>Kopi ☕</small></div>
         </div>
+        <p class="note lead">Lead of Team: <b>Budi</b></p>
+        <div id="team"></div>
       </div>
-    </section>
-
-    <aside class="side">
-      <nav class="tabs">
-        <button data-tab="team" class="on">Tim</button>
-        <button data-tab="schedule">Jadwal</button>
-        <button data-tab="log">Aktivitas</button>
-        <button data-tab="rooms">Fasilitas</button>
-      </nav>
-      <div id="panel-team" class="panel"><div id="team"></div></div>
       <div id="panel-schedule" class="panel" hidden><div id="schedule"></div></div>
       <div id="panel-log" class="panel" hidden><ul id="log"></ul></div>
       <div id="panel-rooms" class="panel" hidden><div id="rooms"></div></div>
-    </aside>
+      <div id="panel-zones" class="panel" hidden>
+        <div class="zones" role="group" aria-label="Lompat ke area">
+          <button data-id="all">🗺️ Seluruh kampus</button>
+          <button data-id="kantor">💻 Kantor</button>
+          <button data-id="rapat">📊 Rapat</button>
+          <button data-id="mushola">🕌 Mushola</button>
+          <button data-id="kantin">🍱 Kantin</button>
+          <button data-id="taman">🌳 Taman</button>
+          <button data-id="lapangan">🏸 Lapangan</button>
+          <button data-id="gerbang">🛂 Gerbang</button>
+        </div>
+        <p class="note">Seret untuk menjelajah · scroll atau cubit untuk zoom · klik dua kali untuk melihat seluruh kampus · klik karakter untuk mengikutinya.</p>
+      </div>
+      <div id="panel-task" class="panel" hidden>
+        <form id="task-form" class="task-form">
+          <label for="task-input">Beri tugas ke Budi</label>
+          <input id="task-input" type="text" maxlength="80" placeholder="mis. &quot;Desain logo baru&quot; atau &quot;Perbaiki bug login&quot;" />
+          <button type="submit" class="gbtn primary">Kirim ke Budi</button>
+        </form>
+      </div>
+    </section>
   </main>
-
-  <footer class="foot">
-    Seret untuk menjelajah · scroll atau cubit untuk zoom · klik dua kali untuk melihat seluruh kampus · klik karakter untuk mengikutinya · dibangun oleh tim model Claude
-  </footer>
 
   <script type="module" src="js/game.js"></script>
 </body>

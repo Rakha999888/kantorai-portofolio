@@ -505,7 +505,7 @@ K.bigdesk = { H: 56, build(g, o) {
     g.box(0.8, vc - 0.28, 0.92, vc + 0.28, 28, 44, '#2B303A');
     g.face('f', 0.92, vc - 0.24, vc + 0.24, 29.8, 42.2, screenFill(vc * 10 + 3, 4));
   }
-  g.box(1.1, 0.5, 1.4, 1.5, 24.6, 25.8, '#E4E7EB', { noStroke: true });
+  g.box(1.55, 0.55, 1.8, 1.25, 24.6, 25.8, '#E4E7EB', { noStroke: true }); // keyboard dekat kursi supaya terjangkau tangan
   // pelat nama menghadap pengunjung (sisi -u)
   g.box(1.35, 0.25, 1.5, 0.95, 24.6, 29, '#D9A441');
   g.face('b', 1.35, 0.3, 0.9, 25.6, 28.2, (c, W, H) => { c.fillStyle = '#2E2A44'; c.fillRect(0, 0, W, H); c.fillStyle = '#FFE08A'; c.font = `800 ${H * 0.8}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.translate(W / 2, H / 2); c.scale(1, -1); c.fillText('BUDI', 0, 0.5); c.restore(); });
@@ -1247,7 +1247,7 @@ export function createWorld() {
       const {x: ox, y: oy} = toScreen(o.gx, o.gy);
       const dir = (o.w === o.h && o.w <= 2 && o.kind !== 'tree') ? (o.dir || 'se') : 'se';
       const n = o.w;
-      const depth = (o.gx + o.w - 1) + (o.gy + o.h - 1) + 1;
+      const depth = o.depth != null ? o.depth : (o.gx + o.w - 1) + (o.gy + o.h - 1) + 1;
       const layer = LAYER0.has(o.kind) ? 0 : 1;
       const variant = k.variant ? k.variant(o) : 0;
       const base = `${o.kind}|${dir}|${o.w}x${o.h}|${variant}|${o.exec ? 1 : 0}`;

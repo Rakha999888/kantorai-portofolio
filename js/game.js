@@ -18,6 +18,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // ---------- Waktu ----------
 const REAL_SEC_PER_MIN = 1.5;  // 1 menit kantor = 1,5 detik nyata pada 1x
+const PRAY_SEC_PER_MIN = 9;    // saat sholat berlangsung jam diperlambat supaya gerakannya wajar
 const WALK = 2.6;              // ubin per menit kantor
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -303,7 +304,7 @@ function breakTime(kind) {
 function prayerSteps(rakaat) {
   const s = [];
   for (let r = 1; r <= rakaat; r++) {
-    s.push(['pray_qiyam', r === 1 ? 1.2 : 0.8], ['pray_ruku', 0.3], ['pray_qiyam', 0.2], ['pray_sujud', 0.3], ['pray_duduk', 0.2], ['pray_sujud', 0.3]);
+    s.push(['pray_qiyam', r === 1 ? 1.2 : 0.8], ['pray_ruku', 0.35], ['pray_qiyam', 0.25], ['pray_sujud', 0.35], ['pray_duduk', 0.25], ['pray_sujud', 0.35]);
     if (r === 2 && rakaat > 2) s.push(['pray_duduk', 0.7]);
   }
   s.push(['pray_duduk', 0.9], ['pray_salam', 0.5]);
@@ -630,6 +631,11 @@ function draw(t) {
   for (const a of agents) {
     if (!a.present || a.hidden) continue;
     list.push({ depth: a.gx + a.gy + a.depthBias, layer: 0.5, agent: a });
+    // duduk di meja sendiri (mengetik / tidur): tangan digambar ulang tepat setelah meja
+    const st = a.seat;
+    if (st && st.overDepth != null && (a.pose === 'type' || a.pose === 'sleep') && Math.abs(a.gx - st.gx) + Math.abs(a.gy - st.gy) < 0.05) {
+      list.push({ depth: st.overDepth, layer: 0.5, agent: a, overDesk: true });
+    }
   }
   list.sort((p, q) => p.depth - q.depth || p.layer - q.layer);
   for (const d of list) {
@@ -638,7 +644,7 @@ function draw(t) {
       const moving = a.cur && a.cur.type === 'go' && a.route.length > 0;
       a.ch.draw(ctx, s.x, s.y, a.dir, moving ? 'walk' : a.pose, t, {
         talking: !!a.bubble, moving, speed: Math.min(2.5, 0.8 + state.speed * 0.2), selected: a === selected,
-        hold: a.hold, emotion: a.emotion,
+        hold: a.hold, emotion: a.emotion, overDesk: !!d.overDesk,
       });
     } else d.draw(ctx, t, state.clock, info);
   }
@@ -734,10 +740,21 @@ function renderProfile() {
     <div class="skills">${a.skills.map((s) => `<span>${s}</span>`).join('')}</div>`;
   $('#profile .close').onclick = () => { selectAgent(null); follow = null; };
 }
+const sheet = $('#sheet');
+const TAB_TITLES = { team: '👥 Tim', schedule: '📅 Jadwal', log: '📝 Aktivitas', rooms: '🏢 Fasilitas', zones: '🗺️ Lokasi', task: '✍️ Tugas untuk Budi' };
+function openTab(tab) {
+  const open = !!tab;
+  sheet.hidden = !open;
+  wrap.classList.toggle('sheet-open', open);
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'panel-' + tab; });
+  if (open) $('#sheet-title').textContent = TAB_TITLES[tab] || '';
+}
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'panel-' + b.dataset.tab; });
+  openTab(!sheet.hidden && b.classList.contains('on') ? null : b.dataset.tab);
 }));
+$('#sheet-close').addEventListener('click', () => openTab(null));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') openTab(null); });
 document.querySelectorAll('.speed button').forEach((b) => b.addEventListener('click', () => {
   state.speed = Number(b.dataset.speed);
   document.querySelectorAll('.speed button').forEach((x) => x.classList.toggle('on', x === b));
@@ -745,6 +762,7 @@ document.querySelectorAll('.speed button').forEach((b) => b.addEventListener('cl
 document.querySelectorAll('.zones button').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.id === 'all') { const c = toScreen(20, 20); camTarget = { x: c.x, y: c.y, zoom: minZoom() }; follow = null; }
   else focusZone(b.dataset.id);
+  openTab(null);
 }));
 $('#btn-skip').addEventListener('click', () => {
   const next = state.events.find((e) => e.label);
@@ -775,6 +793,11 @@ function frame(now) {
   const real = Math.min(0.1, (now - last) / 1000);
   last = now;
   let dm = (real / REAL_SEC_PER_MIN) * (state.night ? 60 : state.speed);
+  const pr = state.prayer;
+  if (pr && state.clock >= pr.iqamah - 0.5 && state.clock < pr.end) {
+    // sholat tidak ikut dipercepat: 1 menit = 9 detik nyata (5x/10x tetap sedikit lebih cepat)
+    dm = Math.min(dm, real / (PRAY_SEC_PER_MIN / Math.max(1, state.speed / 2)));
+  }
   while (dm > 0) { const d = Math.min(dm, 0.25); tick(d); dm -= d; }
   if (camTarget) {
     cam.x += (camTarget.x - cam.x) * 0.12; cam.y += (camTarget.y - cam.y) * 0.12; cam.zoom += (camTarget.zoom - cam.zoom) * 0.12; clampCam();
